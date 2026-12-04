@@ -11,10 +11,27 @@ Inspired by and based on [g810-led](https://github.com/MatMoul/g810-led).
 
 ## Installation
 
-1) Clone the repository: `git clone https://github.com/smasty/g203-led.git`
-2) Prepare _virtualenv_: `virtualenv ./env`
-3) Install dependencies: `env/bin/pip install -r requirements.txt`
-4) Run (as root): `sudo ./g203-led.py solid 00FFFF`
+Setup project package and CLI:
+```shell
+git clone https://github.com/smasty/g203-led.git
+python -m venv env  # or `virtualenv ./env`
+env/bin/pip install -r requirements.txt
+```
+
+To test LED control, run (as root): `sudo ./g203-led.py solid 00FFFF`
+
+To install loadmon RGB load indicator for G203 lightsync:
+```
+sudo cp udev/99-g203-load-led.rules /etc/udev/rules.d/
+sudo cp systemd/g203-load-led@.service /etc/systemd/system/
+sudo udevadm control --reload
+sudo systemctl daemon-reload
+sudo udevadm trigger --action=add -s usb -a idVendor=046d -a idProduct=c092
+```
+
+When active the program updates color each second, based on 1minute load.
+Dark blue for idle, green/yellow for moderate load, and orange/red for high to maximum load cq. saturated CPU.
+
 
 ## Usage
 
@@ -36,6 +53,7 @@ Additional features for G203 LightSync:
     g203-led lightsync triple {color color color} - Sets all 3 colors from left to right.
     g203-led lightsync wave {rate} [{brightness} [{direction}]] - Like cycle but appears to move right or left.
     g203-led lightsync blend [{rate} [{brightness}]] - Like breathe with the side colors changing after some delay.
+	g203-led lightsync load - Dark blue to red as 1-minute system load rises.
     
     Direction is either "left" or "right". Default: right).
 

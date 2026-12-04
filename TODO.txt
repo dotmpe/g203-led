@@ -1,0 +1,9 @@
+(E) 2026-12-05 TODO: custom programs can control three RGB LEDs in the LS @RGB @Dev \
+  Like loadmon, but can indicate 3 separated parameters in separate RGB channels; left/mid/right.
+
+  It can alternate programs of different effects; act as a seqeuencer, only the
+  script can not create custom effects and functions.
+
+  The parameters for such sequence would have to be coordinated by a more
+  extensive project however. Triggering moods or set scene attributes is out of
+  scope here.

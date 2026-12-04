@@ -58,6 +58,7 @@ Lightsync additional features:
 \tg203-led lightsync triple {color color color} - Sets all 3 colors from left to right.
 \tg203-led lightsync wave {rate} [{brightness} [{direction}]] - Like cycle but appears to move right or left.
 \tg203-led lightsync blend [{rate} [{brightness}]] - Like breathe with the side colors changing after some delay.
+\tg203-led lightsync load - Dark blue to red as 1-minute system load rises.
 
 \tDirection is either "left" or "right". Default: right).
 
@@ -120,6 +121,9 @@ def main():
             )
         elif mode == 'blend':
             set_ls_blend(process_rate(args[3]), process_brightness(args[4]))
+        elif mode == 'load':
+            from g203_led.loadmon import main as loadmon_main
+            loadmon_main()
         else:
             print_error('Unknown lightsync mode.')
     else:
