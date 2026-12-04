@@ -1,0 +1,5 @@
+__pycache__
+env
+.local/cache
+.local/config
+.local/user

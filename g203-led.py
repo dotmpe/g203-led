@@ -11,6 +11,17 @@ import usb.util
 import re
 import binascii
 
+from g203_led import (
+    G203Error,
+    set_ls_blend,
+    set_ls_breathe,
+    set_ls_cycle,
+    set_ls_intro,
+    set_ls_solid,
+    set_ls_triple,
+    set_ls_wave,
+)
+
 g203_vendor_id =  0x046d
 g203_prodigy_product_id = 0xc084
 g203_lightsync_product_id = 0xc092
@@ -19,7 +30,7 @@ g203_product_id = g203_prodigy_product_id
 default_rate = 10000
 default_brightness = 100
 default_direction = 'right'
-
+min_brightness = 20
 
 dev = None
 wIndex = None
@@ -141,7 +152,7 @@ def process_brightness(brightness):
     if not brightness:
         brightness = default_brightness
     try:
-        return '{:02x}'.format(max(1, min(100, int(brightness))))
+        return '{:02x}'.format(max(min_brightness, min(100, int(brightness))))
     except ValueError:
         print_error('Invalid brightness specified.')
 
@@ -198,47 +209,6 @@ def set_intro_effect(arg):
 def set_dpi(dpi):
     cmd = '10ff0a3b00{}'.format(dpi)
     send_command(cmd, disable_ls_onboard_memory=False)
-
-def set_ls_solid(color):
-    cmd = '11ff0e1b0001{}0000000000000001000000'.format(color)
-    send_command(cmd, disable_ls_onboard_memory=True)
-
-def set_ls_cycle(rate, brightness):
-    cmd = '11ff0e1b00020000000000{}{}000001000000'.format(rate, brightness)
-    send_command(cmd, disable_ls_onboard_memory=True)
-
-def set_ls_breathe(color, rate, brightness):
-    cmd = '11ff0e1b0004{}{}00{}00000001000000'.format(color, rate, brightness)
-    send_command(cmd, disable_ls_onboard_memory=True)
-
-def set_ls_intro(arg):
-    if arg == 'on' or arg == '1':
-        toggle = '01'
-    elif arg == 'off' or arg == '0':
-        toggle = '02'
-    else:
-        print_error('Invalid value.')
-    cmd = '11ff0e3b010001{}000000000000000000000000'.format(toggle)
-    send_command(cmd, disable_ls_onboard_memory=False)
-
-def set_ls_triple(color_left, color_middle, color_right):
-    cmd = '11ff121b01{}02{}03{}00000000'.format(color_left, color_middle, color_right)
-    send_command(cmd, disable_ls_onboard_memory=False)
-
-def set_ls_wave(rate, brightness, direction):
-    rate_U8 = rate[0:2]
-    rate_L8 = rate[2:4]
-    state = '01'
-    if direction == 'left':
-        state = '06'
-    cmd = '11ff0e1b0003000000000000{}{}{}{}01000000'.format(rate_L8, state, brightness, rate_U8)
-    send_command(cmd, disable_ls_onboard_memory=True)
-
-def set_ls_blend(rate, brightness):
-    rate_U8 = rate[0:2]
-    rate_L8 = rate[2:4]
-    cmd = '11ff0e1b0006000000000000{}{}{}0001000000'.format(rate_L8, rate_U8, brightness)
-    send_command(cmd, disable_ls_onboard_memory=True)
 
 def clear_ls_buffer(): #tested on lightsync but may also affect prodigy
     try:
@@ -298,4 +268,8 @@ def detach_mouse():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except G203Error as exc:
+        print('Error: ' + str(exc))
+        sys.exit(1)
