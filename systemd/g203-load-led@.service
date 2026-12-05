@@ -6,7 +6,6 @@ After=%i.device
 [Service]
 Type=simple
 Environment=PYTHONUNBUFFERED=1
-WorkingDirectory=/mnt/25-5/src/vendor/github.com/smasty/g203-led
-ExecStart=/mnt/25-5/src/vendor/github.com/smasty/g203-led/env/bin/python -m g203_led.loadmon
+ExecStart=/usr/local/lib/g203-led/bin/python -m g203_led.loadmon
 Restart=on-failure
 RestartSec=2

@@ -1,9 +1,9 @@
 # Start the load monitor when a G203 LightSync enumerates.
 # Install: sudo cp udev/99-g203-load-led.rules /etc/udev/rules.d/
 #          sudo udevadm control --reload
-#          sudo udevadm trigger --action=add -s usb -a idVendor=046d -a idProduct=c092
+#          sudo udevadm trigger --action=bind -s usb -a idVendor=046d -a idProduct=c092
 #
 # The empty instance in SYSTEMD_WANTS makes systemd fill in this device's
 # sysfs path, so the matching service stops when the mouse disappears.
 
-ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="046d", ATTR{idProduct}=="c092", TAG+="systemd", ENV{SYSTEMD_WANTS}="g203-load-led@.service"
+ACTION=="bind", SUBSYSTEM=="usb", ATTR{idVendor}=="046d", ATTR{idProduct}=="c092", TAG+="systemd", ENV{SYSTEMD_WANTS}="g203-load-led@.service"
